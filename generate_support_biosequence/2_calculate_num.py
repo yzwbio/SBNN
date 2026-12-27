@@ -2,12 +2,10 @@
 # @Time     :  2024/09/28 21:32:43
 # @Author   :  Yizheng Wang
 # @E-mail   :  wyz020@126.com
-# @Function :  None
 
 import numpy as np
 
 def count_sequences(fasta_filename):
-    # 初始化正例和负例计数
     positive_count = 0
     negative_count = 0
 
@@ -15,11 +13,9 @@ def count_sequences(fasta_filename):
         with open(fasta_filename, 'r') as file:
             lines = file.readlines()
             
-            # 遍历fasta文件行
             for line in lines:
                 line = line.strip()
                 
-                # 判断注释行并计数
                 if line.startswith('>p'):
                     positive_count += 1
                 elif line.startswith('>n'):
@@ -40,6 +36,3 @@ if __name__ == "__main__":
         train_positive, train_negative = count_sequences(train_fasta_filename)
         test_positive, test_negative = count_sequences(test_fasta_filename)
         print(f'| {task_num} | {train_positive} | {train_negative} | {test_positive} | {test_negative} |')
-
-
-

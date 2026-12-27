@@ -2,7 +2,6 @@
 # @Time     :  2023/11/27 16:49:18
 # @Author   :  Yizheng Wang
 # @E-mail   :  wyz020@126.com
-# @Function :  None 
 
 import numpy as np
 
@@ -16,19 +15,18 @@ def copy_fasta_sequences(input_file, n, y):
         if line.startswith('>'):
             if current_sequence:
                 sequences.append(current_sequence)
-            current_sequence = [line.strip()]  # 去掉行末的空格
+            current_sequence = [line.strip()]
         else:
-            current_sequence.append(line.strip())  # 去掉行末的空格
+            current_sequence.append(line.strip())
     if current_sequence:
         sequences.append(current_sequence)
 
     with open(input_file, 'w') as f:
-        # 先写入原有的序列
         for sequence in sequences:
             for line in sequence:
                 f.write(f"{line}\n")
 
-        # 然后复制并追加指定的序列
+        # Pad the file with y copies of the record at index n.
         for i, sequence in enumerate(sequences):
             if i == n:
                 for _ in range(y):
@@ -86,9 +84,7 @@ def pad_sequence(task_num, consensus_sequences_num, frequency):
 
 
 if __name__ == "__main__":
-    #-------- Hyperparameter Setting Area--------#
     task_index_list = list(range(9101, 9119)) + list(range(9201, 9219)) + list(range(9301, 9319)) + list(range(9401, 9419))
-    #--------------------------------------------#
     for i in [100]:
         for j in [0.1]:
             for task_num in task_index_list:
@@ -98,13 +94,11 @@ if __name__ == "__main__":
                 tnl = f'{filename}train_neg_left_cs.fasta'
                 tnr = f'{filename}train_neg_right_cs.fasta'
                 
-                # Get sequence numbers
                 tpl_num = get_sequences_num(tpl)
                 tpr_num = get_sequences_num(tpr)
                 tnl_num = get_sequences_num(tnl)
                 tnr_num = get_sequences_num(tnr)
                 
-                # Check if tpl, tpr, tnl, tnr are not equal to i
                 if tpl_num != i or tpr_num != i or tnl_num != i or tnr_num != i:
                     print(f'Task {task_num} mismatch. Expected: {i}, Found: tpl={tpl_num}, tpr={tpr_num}, tnl={tnl_num}, tnr={tnr_num}')
                     pad_sequence(task_num, i, j)

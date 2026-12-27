@@ -2,47 +2,13 @@
 # @Time     :   2023/03/11 15:23:57
 # @Author   :   Yizheng Wang
 # @E-mail   :   wyz020@126.com
-# @Function :   保存一下常用的简单的IO代码片段，以供调用
 
 import time
 import numpy as np
 import yaml
-import smtplib
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
 from pathlib import Path
 from typing import List
 from tabulate import tabulate
-
-
-def send_email(receiver, subject, message_body):
-    """
-    Sends an email notification after the completion of a deep learning experiment.
-
-    Parameters:
-        receiver (str): The email address of the recipient.
-        subject (str): The subject of the email.
-        message_body (str): The content/body of the email.
-    """
-    # Create the email message
-    msg = MIMEMultipart()
-    msg['From'] = 'uestc_malab@163.com'
-    msg['To'] = receiver
-    msg['Subject'] = subject
-
-    # Attach the body content to the email
-    msg.attach(MIMEText(message_body, 'plain'))
-
-    # Set up the SMTP server and send the email
-    try:
-        server = smtplib.SMTP_SSL('smtp.163.com', 465)  # Connect to the SMTP server
-        server.login('uestc_malab@163.com', 'BLQQIYVGTSZABXTU')  # Log in with your email credentials
-        server.sendmail('uestc_malab@163.com', receiver, msg.as_string())  # Send the email
-        print(f"Email sent successfully to {receiver}")
-    except Exception as e:
-        print(f"Failed to send email. Error: {e}")
-    finally:
-        server.quit()  # Ensure the server connection is closed
 
 
 def save_list_to_txt(file_path, my_list):
@@ -102,7 +68,6 @@ def save_list_to_markdown(
 
     with open(filepath, "w", encoding="utf-8") as f:
         f.write(table_str)
-
 
 
 def timer(func):

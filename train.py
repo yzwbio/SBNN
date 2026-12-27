@@ -2,7 +2,6 @@
 # @Time     :   2023/08/31 21:43:25
 # @Author   :   Yizheng Wang
 # @E-mail   :   wyz020@126.com
-# @Function :   None
 
 import torch
 import torch.nn as nn
@@ -20,17 +19,13 @@ from concurrent.futures import ProcessPoolExecutor
 
 def train(task_index, config_index, cs_num, fre):
 
-    #------------ 初始化日志 ------------#
     log = Logger(task_index)
 
-    #------------ 获取时间 ------------#
     now = datetime.now().strftime('%Y_%m%d_%H%M_%S')
     os.makedirs('checkpoints/%s/%s' %(task_index, now))
 
-    #------------ 设置随机数种子 ------------#
     set_global_seed()
 
-    #------------ 从yaml文件中读取配置文件 ------------#
     hyperparameter = read_yaml('configs/config_%s.yaml'%config_index)
     fc_output_dim = hyperparameter['fc_output_dim']
     encoder_nhead = hyperparameter['encoder_nhead']
@@ -44,16 +39,15 @@ def train(task_index, config_index, cs_num, fre):
     weight_decay = hyperparameter['weight_decay']
     class_num = hyperparameter['class_num']
     
-    #------------ 加载GPU设备并打印 ------------#
     device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
 
-    #------------ 加载共识权重 ------------#
+    # Load the consensus weights for each branch.
     left_consensus_weight = np.load('datasets/%s/2_consensus_weight/left_consensus_weight_num=%s_fre=%s.npy'%(task_index, cs_num, fre))
     right_consensus_weight = np.load('datasets/%s/2_consensus_weight/right_consensus_weight_num=%s_fre=%s.npy'%(task_index, cs_num, fre))
     left_consensus_weight = torch.tensor(left_consensus_weight, dtype=torch.float32).to(device)
     right_consensus_weight = torch.tensor(right_consensus_weight, dtype=torch.float32).to(device)
 
-    #------------ 加载训练数据 ------------#
+    # Training data
     train_left_feature_list = np.load('datasets/%s/3_features/train_left_feature_num=%s_fre=%s.npy'%(task_index, cs_num, fre))
     train_right_feature_list = np.load('datasets/%s/3_features/train_right_feature_num=%s_fre=%s.npy'%(task_index, cs_num, fre))
 
@@ -69,7 +63,7 @@ def train(task_index, config_index, cs_num, fre):
     train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
 
 
-    # ------------ 加载测试数据 ------------#
+    # Test data
     test_left_feature_list = np.load('datasets/%s/3_features/test_left_feature_num=%s_fre=%s.npy'%(task_index, cs_num, fre))
     test_right_feature_list = np.load('datasets/%s/3_features/test_right_feature_num=%s_fre=%s.npy'%(task_index, cs_num, fre))
     test_features_list = np.concatenate((test_left_feature_list, test_right_feature_list), axis=2)
@@ -79,7 +73,6 @@ def train(task_index, config_index, cs_num, fre):
     test_dataset = TensorDataset(test_data, test_labels)
     test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
 
-    #------------ 定义模型 ------------#      
     model = TransformerNewAttention(left_consensus_weight=left_consensus_weight,
                                     right_consensus_weight=right_consensus_weight,
                                     sam_left_len=sam_left_len,
@@ -94,26 +87,24 @@ def train(task_index, config_index, cs_num, fre):
                                     class_num=class_num
                                     ).to(device)
 
-    criterion = nn.CrossEntropyLoss()  # 定义损失函数
-    optimizer = optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=weight_decay)  # 定义Adam优化器
+    criterion = nn.CrossEntropyLoss()
+    optimizer = optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
 
-    #------------ 训练阶段 ------------#
     best_acc = 0.0
     for epoch in range(epochs):
-        # 训练阶段 
         model.train()
         total_train_loss = 0.0  
         for batch_data, batch_labels in train_loader:
-            batch_data, batch_labels = batch_data.to(device), batch_labels.to(device)  # 确保数据也在GPU上
-            outputs = model(batch_data.to(device))  # 前向传播
-            loss = criterion(outputs, batch_labels.to(device))  # 计算损失
-            optimizer.zero_grad()  # 反向传播和优化
+            batch_data, batch_labels = batch_data.to(device), batch_labels.to(device)
+            outputs = model(batch_data.to(device))
+            loss = criterion(outputs, batch_labels.to(device))
+            optimizer.zero_grad()
             loss.backward()
             optimizer.step()
-            total_train_loss += loss.item()  # 更新总的训练损失
-        avg_train_loss = total_train_loss / len(train_loader)  # 计算平均训练损失        
+            total_train_loss += loss.item()
+        avg_train_loss = total_train_loss / len(train_loader)
 
-    #------------ 测试阶段 ------------#
+        # Evaluate on the test set after each epoch.
         model.eval()
 
         all_predicted_labels = []
@@ -156,13 +147,10 @@ def train(task_index, config_index, cs_num, fre):
     log.close()
 
 
-
 if __name__ == "__main__":
     
-    #-------- Hyperparameter Setting Area--------#
     task_index_list = [9101]
     config_index_list = [62]
-    #--------------------------------------------#
     
 
     for task_index in task_index_list:

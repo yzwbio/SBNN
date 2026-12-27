@@ -2,7 +2,6 @@
 # @Time     :  2024/02/29 20:27:03
 # @Author   :  Yizheng Wang
 # @E-mail   :  wyz020@126.com
-# @Function :  None
 
 import numpy as np
 import subprocess
@@ -43,9 +42,7 @@ def generate_consensus_sequences(task_num, consensus_sequences_num, frequency):
 
 if __name__ == "__main__":
 
-    #-------- Hyperparameter Setting Area--------#
     task_num_list = list(range(9101, 9119)) + list(range(9201, 9219)) + list(range(9301, 9319)) + list(range(9401, 9419))
-    #--------------------------------------------#
     for i in [100]:
         for j in [0.1]:
             for task_num in task_num_list:

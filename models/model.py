@@ -2,7 +2,6 @@
 # @Time     :   2023/08/31 22:11:10
 # @Author   :   Yizheng Wang
 # @E-mail   :   wyz020@126.com
-# @Function :   None
 
 import torch
 import torch.nn as nn
@@ -50,16 +49,13 @@ class CustomTransformerEncoderLayer(nn.Module):
         self.dropout2 = nn.Dropout(dropout)
 
     def forward(self, src, src_mask=None, is_causal=None, src_key_padding_mask=None):
-        # 注意力层
         src2 = self.self_attn(src, src, src)
         src = src + self.dropout1(src2)
         src = self.norm1(src)
-        # 前馈层
         src2 = self.linear2(self.dropout(F.relu(self.linear1(src))))
         src = src + self.dropout2(src2)
         src = self.norm2(src)
         return src
-
 
 
 class TransformerNewAttention(nn.Module):
@@ -68,7 +64,6 @@ class TransformerNewAttention(nn.Module):
                  cls_hidden_dim, dropout_rate, class_num):
         super(TransformerNewAttention, self).__init__()
  
-        #------------ 定义超参数 ------------#
         self.sam_left_len = sam_left_len
         self.sam_right_len = sam_right_len
         self.sam_cs_num = sam_cs_num
@@ -83,7 +78,7 @@ class TransformerNewAttention(nn.Module):
         self.right_consensus_weight = right_consensus_weight
         
         
-        #------------ left和right的全连接层 ------------#
+        # Separate projections for the left and right flanks.
         self.fc_left_layers = nn.ModuleList([nn.Linear(self.sam_left_len, self.fc_output_dim, bias=False) for _ in range(self.sam_cs_num)])
         self.bn_left = nn.BatchNorm1d(self.fc_output_dim)
         self.relu_left = nn.ReLU()
@@ -94,9 +89,7 @@ class TransformerNewAttention(nn.Module):
         self.relu_right = nn.ReLU()
         self.dropout_right = nn.Dropout(self.dropout_rate)
         
-        #------------ left和right的Encoder层 ------------#
-        # left_encoder_layer = TransformerEncoderLayer(d_model=self.fc_output_dim, nhead=self.encoder_nhead, dim_feedforward=self.encoder_feedforward_dim, dropout=self.dropout_rate)
-        # right_encoder_layer = TransformerEncoderLayer(d_model=self.fc_output_dim, nhead=self.encoder_nhead, dim_feedforward=self.encoder_feedforward_dim, dropout=self.dropout_rate)
+        # Encode the two flanks independently.
 
         left_custom_encoder_layer = CustomTransformerEncoderLayer(
             d_model=self.fc_output_dim, 
@@ -121,12 +114,13 @@ class TransformerNewAttention(nn.Module):
         self.left_positional_encoding = get_sinusoidal_positional_encoding(self.sam_cs_num, self.fc_output_dim)
         self.right_positional_encoding = get_sinusoidal_positional_encoding(self.sam_cs_num, self.fc_output_dim)
 
-        #------------ 分类头 ------------#
+        # CNN classification head
         self.conv1 = nn.Conv2d(1, 4, kernel_size=(3, 3), stride=1, padding=1)
         self.conv2 = nn.Conv2d(4, 16, kernel_size=(3, 3), stride=1, padding=1)
         self.pool = nn.MaxPool2d(kernel_size=(2, 2), stride=2)
 
-        dummy_input = torch.randn(1, 1, sam_cs_num, 2 * fc_output_dim)  # 模拟输入，计算fc1的输入维度
+        # Infer the input size of the first fully connected layer.
+        dummy_input = torch.randn(1, 1, sam_cs_num, 2 * fc_output_dim)
         dummy_input = self.conv1(dummy_input)
         dummy_input = self.conv2(dummy_input)
         dummy_input = self.pool(dummy_input)
@@ -156,23 +150,18 @@ class TransformerNewAttention(nn.Module):
         left_positional_encoding = self.left_positional_encoding.to(x.device)
         right_positional_encoding = self.right_positional_encoding.to(x.device)
 
-        # left_outputs_tensor += self.left_positional_encoding[:left_outputs_tensor.size(1), :].unsqueeze(0)
-        # right_outputs_tensor += self.right_positional_encoding[:right_outputs_tensor.size(1), :].unsqueeze(0)
         left_outputs_tensor += left_positional_encoding[:left_outputs_tensor.size(1), :].unsqueeze(0)
         right_outputs_tensor += right_positional_encoding[:right_outputs_tensor.size(1), :].unsqueeze(0)
      
-        # Transformer编码
         left_outputs_encoded = self.left_transformer_encoder(left_outputs_tensor)
         right_outputs_encoded = self.right_transformer_encoder(right_outputs_tensor)
-        # print('left_outputs_encoded:', left_outputs_encoded.size())
 
-        # 沿第三个维度拼接left和right的输出
+        # Concatenate the two flanks along the feature dimension.
         outputs_encoded = torch.cat((left_outputs_encoded, right_outputs_encoded), dim=2)
 
-        # 添加通道数
+        # Add the channel dimension for 2D convolution.
         outputs_encoded = outputs_encoded.unsqueeze(1)
 
-        # CNN分类
         x = self.conv1(outputs_encoded)
         x = self.conv2(x)
         x = self.pool(x)
@@ -181,7 +170,6 @@ class TransformerNewAttention(nn.Module):
         x = self.fc2(x)
 
         return x
-   
 
 
 if __name__ == "__main__":

@@ -2,7 +2,6 @@
 # @Time     :   2023/09/01 10:56:44
 # @Author   :   Yizheng Wang
 # @E-mail   :   wyz020@126.com
-# @Function :   None
 
 import numpy as np
 import torch

@@ -2,7 +2,6 @@
 # @Time     :  2023/10/13 21:23:00
 # @Author   :  Yizheng Wang
 # @E-mail   :  wyz020@126.com
-# @Function :  None
 
 import os
 
@@ -88,9 +87,7 @@ def split_sequences(task_num):
 
 if __name__ == "__main__":
 
-    #-------- Hyperparameter Setting Area--------#
     task_num_list = list(range(9101, 9119)) + list(range(9201, 9219)) + list(range(9301, 9319)) + list(range(9401, 9419))
 
-    #--------------------------------------------#
     for task_num in task_num_list:
         split_sequences(task_num)

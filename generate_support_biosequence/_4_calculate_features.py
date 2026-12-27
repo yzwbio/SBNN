@@ -2,7 +2,6 @@
 # @Time     :   2023/03/15 23:21:46
 # @Author   :   Yizheng Wang
 # @E-mail   :   wyz020@126.com
-# @Function :   None
 
 from Bio.Align import PairwiseAligner
 from functools import partial
@@ -20,7 +19,7 @@ def get_max_length(nested_list):
 
 def pad_to_length(lst, length, padding=0):
     if len(lst) > length:
-        return lst[:length]  # 截断到指定长度
+        return lst[:length]
     return lst + [padding] * (length - len(lst))
 
 def padding(nested_list, max_len3):
@@ -41,7 +40,6 @@ def read_fasta(file_path):
         lines = f.readlines()
         even_lines = [line.strip() for line in lines[1::2]]
         return even_lines
-
 
 
 def compute_smithwaterman_features(query, target_list):
@@ -129,9 +127,7 @@ def calculate_features(task_num, consensus_sequences_num, frequency):
 
 if __name__ == "__main__":
     
-    #-------- Hyperparameter Setting Area--------#
     task_num_list = list(range(9101, 9119)) + list(range(9201, 9219)) + list(range(9301, 9319)) + list(range(9401, 9419))
-    #--------------------------------------------#
     for i in [100]:
         for j in [0.1]:
             for task_num in task_num_list:
