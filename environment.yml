@@ -1,0 +1,16 @@
+name: sbnn
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.11
+  - abpoa=1.5.7
+  - pyyaml
+  - tabulate
+  - pip
+  - pip:
+      - --index-url https://pypi.org/simple
+      - numpy==1.26.4
+      - biopython==1.84
+      - torch==2.7.0
