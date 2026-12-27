@@ -1,0 +1,11 @@
+batch_size: 400
+class_num: 2
+cls_hidden_dim: 32
+dropout_rate: 0.2
+encoder_feedforward_dim: 128
+encoder_layers_num: 3
+encoder_nhead: 16
+epochs: 200
+fc_output_dim: 64
+learning_rate: 0.001
+weight_decay: 0.0001

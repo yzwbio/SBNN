@@ -1,0 +1,9 @@
+**/0_splited_sequences/
+**/1_consensus_sequences/
+**/2_consensus_weight/
+**/3_features/
+**/4_ablation_poa_frequent_sequences/
+**/5_ablation_poa_frequency_matrices/
+**/6_ablation_features/
+**/7_motif/
+**/8_weight/
